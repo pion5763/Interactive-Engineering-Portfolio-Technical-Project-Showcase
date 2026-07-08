@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Global Engineering AI | Engineering Tree</title>
+  <style>
+    :root{--sage:#aebf9f;--ink:#050505;--paper:#fbfaf5;--line:#111;--shadow:rgba(38,45,31,.22)}
+    *{box-sizing:border-box} html,body{margin:0;min-height:100%}
+    body{color:var(--ink);background:radial-gradient(circle at 24px 18px,rgba(255,255,255,.16) 0 1.2px,transparent 1.8px),radial-gradient(circle at 74px 64px,rgba(43,56,35,.22) 0 1.2px,transparent 1.9px),linear-gradient(135deg,rgba(255,255,255,.05),rgba(55,70,44,.28)),var(--sage);background-size:76px 76px,104px 104px,auto,auto;font-family:Georgia,"Times New Roman",serif;padding:26px clamp(16px,3vw,44px) 48px}
+    .back-link{display:inline-block;margin:0 0 22px;color:#24311f;text-decoration:none;font:700 18px/1.2 Georgia,"Times New Roman",serif;background:rgba(255,255,255,.58);border:1px solid rgba(57,73,47,.24);border-radius:8px;padding:10px 15px 11px;box-shadow:0 8px 20px rgba(56,72,46,.12)}
+    .board{width:min(1450px,96%);margin:0 auto;padding:clamp(28px,3vw,54px);background:linear-gradient(180deg,rgba(255,253,248,.98),rgba(248,245,236,.98)),#fbfaf5;border-radius:22px;box-shadow:0 34px 80px var(--shadow),0 2px 0 rgba(255,255,255,.72) inset;border:1px solid rgba(58,64,49,.14)}
+    h1{margin:0 0 12px;text-align:center;font-family:Arial,Helvetica,sans-serif;font-size:clamp(34px,4vw,64px);line-height:1.05;font-weight:800}
+    .subtitle{margin:0 auto 34px;text-align:center;font-size:clamp(21px,2vw,34px);line-height:1.18;font-style:italic;font-weight:700;max-width:1050px}
+    .panel{border:3px solid var(--line);background:#fcfbf7;padding:clamp(24px,3vw,42px);margin:24px auto;max-width:1180px;font-family:Corbel,Calibri,"Segoe UI",Arial,sans-serif;box-shadow:0 12px 30px rgba(40,38,28,.08)}
+    .panel h2{margin:0 0 18px;text-align:center;font-family:Arial,Helvetica,sans-serif;font-size:clamp(26px,2.5vw,42px);line-height:1.1}
+    .panel p{font-size:clamp(19px,1.35vw,24px);line-height:1.6;font-weight:700;margin:0 0 18px;text-align:justify}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;max-width:1180px;margin:28px auto}
+    .tile{border:2px solid var(--line);background:#fff;padding:24px;font-family:Corbel,Calibri,"Segoe UI",Arial,sans-serif;min-height:190px}
+    .tile h3{margin:0 0 12px;font-family:Arial,Helvetica,sans-serif;font-size:clamp(20px,1.6vw,28px)}
+    .tile p{margin:0;font-size:clamp(17px,1.1vw,21px);line-height:1.5;font-weight:700}
+    .closing{font-style:italic;text-align:center!important}
+    @media(max-width:850px){.grid{grid-template-columns:1fr}.panel p{text-align:left}}
+  
+    /* ENGINEERING TREE PREMIUM SAGE SURFACE ROLLOUT START */
+    :is(.exhibition-board, .board, .museum, .page, body > main) {
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+      background-color: #7f985c;
+      background:
+        radial-gradient(circle at 38% -10%, rgba(226, 226, 165, 0.70) 0 15%, rgba(169, 190, 113, 0.55) 31%, transparent 60%),
+        radial-gradient(circle at 88% 13%, rgba(198, 174, 93, 0.28) 0 14%, transparent 40%),
+        radial-gradient(circle at 9% 86%, rgba(45, 82, 34, 0.46) 0 20%, transparent 48%),
+        linear-gradient(118deg, rgba(231, 226, 174, 0.26), transparent 28%, rgba(69, 103, 42, 0.38) 72%, rgba(42, 73, 35, 0.42)),
+        radial-gradient(ellipse at 28% 20%, rgba(255, 245, 190, 0.18), transparent 42%),
+        radial-gradient(ellipse at 75% 73%, rgba(44, 78, 33, 0.32), transparent 54%),
+        repeating-linear-gradient(8deg, rgba(25, 48, 24, 0.18) 0 1px, transparent 1px 4px),
+        repeating-linear-gradient(98deg, rgba(235, 229, 174, 0.16) 0 1px, transparent 1px 6px),
+        repeating-linear-gradient(32deg, transparent 0 7px, rgba(34, 66, 28, 0.13) 7px 9px, transparent 9px 16px),
+        repeating-linear-gradient(151deg, transparent 0 10px, rgba(224, 214, 151, 0.085) 10px 12px, transparent 12px 23px),
+        radial-gradient(circle at 18px 16px, rgba(26, 38, 18, 0.38) 0 0.9px, transparent 1.36px),
+        radial-gradient(circle at 62px 50px, rgba(235, 224, 168, 0.40) 0 0.9px, transparent 1.48px),
+        radial-gradient(circle at 111px 91px, rgba(45, 62, 25, 0.32) 0 0.82px, transparent 1.32px),
+        linear-gradient(180deg, #9fb777 0%, #7f985c 48%, #617d45 100%);
+      background-size:
+        auto,
+        auto,
+        auto,
+        auto,
+        auto,
+        auto,
+        14px 14px,
+        18px 18px,
+        34px 34px,
+        48px 48px,
+        62px 62px,
+        104px 104px,
+        136px 136px,
+        auto;
+      background-blend-mode: screen, multiply, multiply, normal, screen, multiply, multiply, soft-light, multiply, soft-light, multiply, screen, multiply, normal;
+      border-radius:22px;
+      box-shadow:0 48px 112px rgba(24, 38, 20, 0.42), 0 2px 0 rgba(237,231,178,0.54) inset, 0 -28px 60px rgba(29, 58, 25, 0.26) inset, 0 0 0 1px rgba(35, 65, 29, 0.35) inset;
+      border-color: rgba(38, 70, 31, 0.48);
+    }
+
+    :is(.exhibition-board, .board, .museum, .page, body > main)::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.96;
+      background:
+        radial-gradient(ellipse at center, transparent 36%, rgba(24, 46, 22, 0.38) 100%),
+        linear-gradient(122deg, transparent 0 20%, rgba(238, 231, 174, 0.20) 38%, transparent 58%),
+        repeating-linear-gradient(86deg, rgba(21, 48, 24, 0.12) 0 1px, transparent 1px 3px),
+        repeating-linear-gradient(3deg, rgba(230, 221, 160, 0.085) 0 1px, transparent 1px 4px),
+        radial-gradient(circle at 12% 18%, rgba(21, 38, 17, 0.20) 0 1.2px, transparent 2px),
+        radial-gradient(circle at 72% 36%, rgba(239, 230, 168, 0.18) 0 1.1px, transparent 1.9px),
+        radial-gradient(circle at 46% 78%, rgba(27, 55, 22, 0.18) 0 1.2px, transparent 2px),
+        radial-gradient(circle at 88% 68%, rgba(44, 68, 28, 0.17) 0 1px, transparent 1.9px);
+      background-size:
+        auto,
+        auto,
+        9px 9px,
+        13px 13px,
+        70px 70px,
+        108px 108px,
+        126px 126px,
+        92px 92px;
+      mix-blend-mode: multiply;
+    }
+
+    :is(.exhibition-board, .board, .museum, .page, body > main)::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.64;
+      background:
+        linear-gradient(90deg, rgba(20, 44, 20, 0.38), transparent 10%, transparent 90%, rgba(20, 44, 20, 0.34)),
+        linear-gradient(180deg, rgba(235, 228, 168, 0.20), transparent 12%, transparent 82%, rgba(27, 52, 22, 0.34)),
+        radial-gradient(ellipse at 50% 48%, transparent 42%, rgba(25, 50, 22, 0.25) 100%),
+        repeating-linear-gradient(45deg, transparent 0 18px, rgba(246, 236, 169, 0.035) 18px 19px, transparent 19px 38px);
+      mix-blend-mode: multiply;
+    }
+
+    :is(.exhibition-board, .board, .museum, .page, body > main) > * {
+      position: relative;
+      z-index: 1;
+    }
+    /* ENGINEERING TREE PREMIUM SAGE SURFACE ROLLOUT END */
+  </style>
+</head>
+<body>
+  <a class="back-link" href="index.html">&larr; Back to Engineering Tree</a>
+  <main class="board" aria-label="Global Engineering AI Exhibition Board">
+    <h1>GLOBAL ENGINEERING AI</h1>
+    <p class="subtitle">How modern AI tooling changed the speed at which engineering ideas could move from thought process to working reality.</p>
+
+    <section class="panel">
+      <h2>Where This Project Began</h2>
+      <p><strong>For many years I carried engineering ideas that never progressed beyond notebooks, conversations and rough sketches.</strong> Not because they lacked value, but because turning ideas into working systems demanded more time than was available.</p>
+      <p>The arrival of modern AI development tools changed that completely. AI did not replace my engineering judgement; it amplified it. It gave me a way to explore ideas, test structures, generate prototypes, challenge assumptions and refine concepts at a pace I had never experienced before.</p>
+      <p>Every gallery in this Engineering Tree demonstrates that transformation. The DC Tester, the Fibre Spine Intelligence System, the Supplier Intelligence Platform and Sentinel are not isolated projects. They are examples of engineering thought processes being brought into reality with the help of new tools.</p>
+      <p class="closing">What follows is not simply a future technology category. It is the explanation of how AI has expanded the way I think, create and solve engineering problems.</p>
+    </section>
+
+    <section class="grid" aria-label="AI engineering themes">
+      <article class="tile"><h3>AI as an Engineering Accelerator</h3><p>AI allows ideas to be explored rapidly, not by removing engineering judgement, but by shortening the distance between question, prototype, test and refinement.</p></article>
+      <article class="tile"><h3>Connecting Separate Systems</h3><p>The long-term vision is an engineering assistant that can understand diagnostics, fibre records, supplier history, field notes, OTDR traces and operational context together.</p></article>
+      <article class="tile"><h3>From Notebook to Prototype</h3><p>Concepts that once remained dormant can now be structured, visualised and turned into working tools quickly enough to evaluate whether the idea deserves to continue.</p></article>
+      <article class="tile"><h3>The Human Still Leads</h3><p>The engineering experience, the questions, the judgement and the final decisions remain human. AI simply increases the speed and reach of the thought process.</p></article>
+    </section>
+
+    <section class="panel">
+      <h2>The Future Direction</h2>
+      <p>The future I see is not engineers being replaced by software. It is engineers being supported by intelligent systems that understand the work, remember the history, organise the evidence and help turn complex information into better decisions.</p>
+      <p class="closing">This category exists to show where the Engineering Tree is heading: one intelligent engineering companion capable of understanding the entire network, the tools around it and the human decisions that keep it working.</p>
+    </section>
+  <div style="text-align:center;margin:40px auto 30px auto;color:#777;">
+<p><em>Engineering Thought Processes Brought Into Reality</em></p>
+<p><strong>John Taylor &copy; 2026</strong></p>
+</div>
+  </main>
+
+</body>
+</html>

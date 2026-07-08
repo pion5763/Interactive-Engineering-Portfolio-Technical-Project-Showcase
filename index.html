@@ -1,0 +1,1255 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<script>
+(function () {
+  try {
+    if (sessionStorage.getItem("engineeringTreeOpeningSeen") === "1") {
+      document.documentElement.classList.add("skip-opening");
+    } else {
+      sessionStorage.setItem("engineeringTreeOpeningSeen", "1");
+    }
+  } catch (error) {}
+})();
+</script>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Engineering Tree</title>
+<style>
+    :root {
+      --paper: #efe6d3;
+      --ink: #18231d;
+      --muted: #716b5f;
+      --olive: #59644f;
+      --branch: #564525;
+      --gold: #b4873f;
+      --ivory: rgba(246, 238, 219, 0.96);
+      --sage: rgba(216, 224, 194, 0.9);
+      --sage-deep: rgba(142, 163, 124, 0.24);
+      --edge: rgba(58, 49, 35, 0.18);
+      --glow: rgba(205, 177, 111, 0.26);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+    }
+
+    body {
+      font-family: "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 50% 36%, rgba(255, 252, 240, 0.92) 0%, rgba(247, 240, 224, 0.82) 46%, rgba(222, 205, 171, 0.58) 100%),
+        linear-gradient(155deg, rgba(255, 250, 235, 0.78), rgba(224, 209, 180, 0.4)),
+        linear-gradient(180deg,#fffdf8,#f8f5ec), var(--paper);
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.46;
+      background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.72' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='.42 0 0 0 0 .33 0 0 0 0 .18 0 0 0 0 0 0 0 .34 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.38'/%3E%3Cpath d='M8 26c42-8 75 7 128-3M22 96c40 11 78-10 138 4M18 154c60-12 98 3 142-8' fill='none' stroke='%2383714c' stroke-opacity='.09' stroke-width='.6'/%3E%3C/svg%3E");
+      background-size: 320px 320px;
+      mix-blend-mode: multiply;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at 50% 35%, transparent 0 48%, rgba(97, 72, 35, 0.15) 100%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.24), transparent 18%, rgba(117, 88, 47, 0.1));
+      mix-blend-mode: multiply;
+    }
+
+    main {
+      position: relative;
+      height: 100svh;
+      padding: clamp(6px, 1.2vh, 12px) clamp(10px, 2.4vw, 30px);
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    .opening {
+      width: 100%;
+      max-width: 1460px;
+      height: 100%;
+      margin: 0 auto;
+      display: grid;
+      grid-template-rows: clamp(108px, 17vh, 132px) minmax(0, 1fr) clamp(205px, 35.5vh, 232px);
+      gap: 0;
+      transition: opacity 900ms ease, filter 900ms ease;
+    }
+
+    body.project-open .opening {
+      opacity: 0;
+      filter: blur(7px);
+      pointer-events: none;
+    }
+
+    .masthead {
+      text-align: center;
+    }
+
+    .signature {
+      margin: 0;
+      font-family: "Segoe Script", "Lucida Handwriting", "Brush Script MT", cursive;
+      font-size: clamp(1.48rem, 3.1vw, 2.55rem);
+      font-weight: 400;
+      line-height: 1.05;
+      color: #1b251e;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
+      animation: reveal 1300ms ease 120ms both;
+    }
+
+    .name {
+      margin-top: clamp(4px, 0.9vh, 8px);
+      font-size: clamp(1.02rem, 1.62vw, 1.54rem);
+      font-weight: 500;
+      letter-spacing: 0.58em;
+      color: #213024;
+      animation: reveal 1200ms ease 950ms both;
+    }
+
+    .ornament {
+      width: clamp(126px, 14vw, 176px);
+      height: 15px;
+      margin: 2px auto 0;
+      display: block;
+      color: rgba(139, 154, 113, 0.84);
+      overflow: visible;
+      animation: reveal 1200ms ease 650ms both;
+    }
+
+    .name-rule {
+      width: clamp(82px, 8vw, 122px);
+      height: 12px;
+      margin: 0 auto;
+      display: block;
+      color: var(--gold);
+      animation: reveal 1200ms ease 1200ms both;
+    }
+
+    .exhibit {
+      position: relative;
+      min-height: 0;
+    }
+
+    .cv-card {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      z-index: 5;
+      width: clamp(270px, 23vw, 326px);
+      min-height: clamp(132px, 20vh, 154px);
+      transform: translateX(-50%);
+      display: grid;
+      place-items: center;
+      padding: clamp(14px, 1.6vw, 20px) clamp(18px, 2vw, 24px);
+      text-align: center;
+      color: #193323;
+      background:
+        linear-gradient(145deg, rgba(255, 252, 239, 0.92), rgba(223, 202, 162, 0.2) 54%, rgba(183, 135, 73, 0.18)),
+        radial-gradient(circle at 16% 18%, rgba(255, 255, 248, 0.72), transparent 32%),
+        radial-gradient(circle at 84% 82%, rgba(118, 83, 38, 0.13), transparent 42%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150' viewBox='0 0 150 150'%3E%3Cfilter id='l'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.58' numOctaves='5' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='.5 0 0 0 0 .38 0 0 0 0 .2 0 0 0 0 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='150' height='150' filter='url(%23l)' opacity='.34'/%3E%3Cpath d='M9 12h132v126H9z' fill='none' stroke='%2372582e' stroke-opacity='.13' stroke-width='.8'/%3E%3C/svg%3E"),
+        var(--ivory);
+      border: 1px solid rgba(128, 89, 40, 0.52);
+      border-radius: 6px;
+      box-shadow:
+        0 19px 24px rgba(61, 43, 23, 0.18),
+        0 5px 8px rgba(73, 48, 20, 0.14),
+        0 0 28px rgba(188, 149, 85, 0.2),
+        inset 0 1px 0 rgba(255, 255, 247, 0.88),
+        inset 0 -10px 18px rgba(110, 71, 30, 0.09),
+        inset 0 0 0 5px rgba(255, 249, 231, 0.62),
+        inset 0 0 0 6px rgba(147, 103, 48, 0.24),
+        inset 0 0 0 10px rgba(250, 242, 219, 0.42);
+      animation: reveal 1200ms ease 1800ms both;
+      cursor: pointer;
+      transition: transform 560ms ease, box-shadow 560ms ease, border-color 560ms ease;
+    }
+
+    .cv-card::before {
+      content: "";
+      position: absolute;
+      inset: 7px;
+      border: 1px dashed rgba(121, 82, 35, 0.25);
+      border-radius: 4px;
+      pointer-events: none;
+      filter: blur(0.1px);
+    }
+
+    .cv-card::after {
+      content: "";
+      position: absolute;
+      top: 8px;
+      right: 10px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 32% 28%, rgba(255, 242, 177, 0.95) 0 12%, rgba(151, 92, 27, 0.95) 42%, rgba(56, 35, 14, 0.88) 78%);
+      box-shadow:
+        inset 1px 1px 2px rgba(255, 251, 203, 0.8),
+        inset -2px -2px 3px rgba(42, 27, 10, 0.58),
+        0 1px 2px rgba(43, 28, 11, 0.45);
+      pointer-events: none;
+    }
+
+    .cv-card:hover,
+    .cv-card:focus-visible {
+      transform: translateX(-50%) translateY(-5px);
+      border-color: rgba(180, 135, 63, 0.68);
+      box-shadow:
+        0 22px 30px rgba(61, 43, 23, 0.2),
+        0 0 30px var(--glow),
+        inset 0 1px 0 rgba(255, 255, 247, 0.88),
+        inset 0 -10px 18px rgba(110, 71, 30, 0.09),
+        inset 0 0 0 5px rgba(255, 249, 231, 0.62),
+        inset 0 0 0 6px rgba(147, 103, 48, 0.24),
+        inset 0 0 0 10px rgba(250, 242, 219, 0.42);
+      outline: none;
+    }
+
+    .cv-card span {
+      display: block;
+      font-size: clamp(1.58rem, 2.55vw, 2.18rem);
+      font-weight: 500;
+      line-height: 0.98;
+      letter-spacing: 0.02em;
+    }
+
+    .cv-card small {
+      display: block;
+      margin-top: clamp(4px, 0.6vh, 6px);
+      color: #9b6f31;
+      font-size: clamp(0.58rem, 0.68vw, 0.72rem);
+      letter-spacing: 0.36em;
+    }
+
+    .cv-note {
+      display: block;
+      margin-top: clamp(8px, 1.2vh, 12px);
+      padding-top: clamp(6px, 0.9vh, 10px);
+      border-top: 1px solid rgba(148, 109, 52, 0.24);
+      color: #443d32;
+      font-size: clamp(0.58rem, 0.7vw, 0.7rem);
+      font-style: italic;
+      line-height: 1.18;
+    }
+
+    .gold-rule {
+      width: clamp(56px, 7vw, 92px);
+      height: 12px;
+      display: block;
+      color: var(--gold);
+      opacity: 0.88;
+    }
+
+    .cv-card .gold-rule {
+      margin: clamp(4px, 0.7vh, 8px) auto 0;
+    }
+
+    .tree-lines {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      pointer-events: none;
+    }
+
+    .mobile-tree {
+      display: none;
+    }
+
+    .route,
+    .root-thread {
+      fill: none;
+      stroke: var(--branch);
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 900;
+      stroke-dashoffset: 900;
+      animation: drawBranch 2500ms cubic-bezier(0.42, 0, 0.18, 1) forwards;
+      transition: opacity 420ms ease, stroke 420ms ease, stroke-width 420ms ease, filter 420ms ease;
+    }
+
+    .route {
+      stroke-width: 1.55;
+      opacity: 0.78;
+      filter: drop-shadow(0 1px 0 rgba(255, 246, 216, 0.72)) drop-shadow(0 1px 1px rgba(55, 35, 16, 0.22));
+    }
+
+    .root-thread {
+      stroke-width: 0.58;
+      opacity: 0.28;
+      animation-delay: 5600ms;
+    }
+
+    .branch-node {
+      fill: #49381f;
+      opacity: 0;
+      animation: reveal 900ms ease 4450ms both;
+    }
+
+    .tree-leaf {
+      fill: rgba(132, 151, 104, 0.34);
+      stroke: rgba(71, 83, 54, 0.28);
+      stroke-width: 0.62;
+      opacity: 0;
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: leafIn 900ms ease 4900ms both;
+    }
+
+    .route-p1 { animation-delay: 2900ms; }
+    .route-p2 { animation-delay: 3150ms; }
+    .route-p3 { animation-delay: 3400ms; }
+    .route-p4 { animation-delay: 3650ms; }
+    .route-p6 { animation-delay: 4150ms; }
+    .route-trunk { animation-delay: 2600ms; }
+
+    .project {
+      --x: 50%;
+      --y: 50%;
+      position: absolute;
+      left: var(--x);
+      top: var(--y);
+      z-index: 4;
+      width: 168px;
+      height: 98px;
+      transform: translate(-50%, -50%);
+      display: grid;
+      place-items: center;
+      gap: 4px;
+      padding: clamp(8px, 1.25vw, 14px);
+      color: #243024;
+      text-align: center;
+      background:
+        linear-gradient(145deg, rgba(255, 255, 239, 0.48), rgba(170, 186, 137, 0.16)),
+        radial-gradient(circle at 24% 22%, rgba(119, 143, 91, 0.22), transparent 38%),
+        radial-gradient(circle at 80% 76%, rgba(152, 169, 118, 0.2), transparent 38%),
+        radial-gradient(circle at 50% 50%, rgba(255, 253, 236, 0.58), transparent 72%),
+        var(--sage);
+      border: 1px solid rgba(78, 86, 56, 0.22);
+      border-radius: 8px;
+      box-shadow:
+        0 10px 15px rgba(48, 40, 26, 0.16),
+        0 2px 3px rgba(55, 43, 23, 0.13),
+        inset 0 1px 0 rgba(255, 255, 245, 0.72),
+        inset 0 -7px 12px rgba(82, 91, 56, 0.06);
+      opacity: 0;
+      animation: plaqueIn 1100ms ease forwards;
+      transition: transform 450ms ease, box-shadow 450ms ease, background 450ms ease, border-color 450ms ease;
+      cursor: pointer;
+    }
+
+    .project::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      opacity: 0.38;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='80' height='80' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E");
+      mix-blend-mode: multiply;
+    }
+
+    .project svg {
+      width: clamp(15px, 1.65vw, 21px);
+      height: clamp(15px, 1.65vw, 21px);
+      stroke: currentColor;
+      stroke-width: 1.42;
+      fill: none;
+    }
+
+    .project span {
+      font-size: clamp(0.78rem, 1.02vw, 1rem);
+      line-height: 0.98;
+      letter-spacing: 0.02em;
+    }
+
+    .project .gold-rule {
+      margin-top: 1px;
+      width: 56px;
+      height: 9px;
+    }
+
+    .project:hover,
+    .project:focus-visible {
+      transform: translate(-50%, calc(-50% - 7px));
+      background:
+        radial-gradient(circle at 24% 22%, rgba(113, 137, 94, 0.32), transparent 38%),
+        radial-gradient(circle at 80% 76%, rgba(156, 177, 135, 0.28), transparent 38%),
+        radial-gradient(circle at 50% 50%, rgba(255, 253, 247, 0.74), transparent 72%),
+        rgba(214, 228, 201, 0.94);
+      border-color: rgba(143, 119, 70, 0.36);
+      box-shadow: 0 18px 34px rgba(44, 38, 27, 0.14), 0 0 24px var(--glow);
+      outline: none;
+    }
+
+    .exhibit:has(.p1:hover) .route-p1,
+    .exhibit:has(.p2:hover) .route-p2,
+    .exhibit:has(.p3:hover) .route-p3,
+    .exhibit:has(.p4:hover) .route-p4,
+    .exhibit:has(.p6:hover) .route-p6 {
+      stroke: #806335;
+      stroke-width: 1.8;
+      opacity: 0.9;
+      filter: drop-shadow(0 0 8px rgba(184, 146, 70, 0.24));
+    }
+
+    .p1 { --x: 12%; --y: 60%; animation-delay: 5200ms; }
+    .p2 { --x: 31%; --y: 69%; animation-delay: 5400ms; }
+    .p3 { --x: 50%; --y: 69%; animation-delay: 5600ms; }
+    .p4 { --x: 88%; --y: 60%; animation-delay: 5800ms; }
+    .p6 { --x: 69%; --y: 69%; animation-delay: 6200ms; }
+
+    .storyboard {
+      position: relative;
+      z-index: 3;
+      min-height: 0;
+      padding: clamp(9px, 1.5vh, 14px) clamp(20px, 2.4vw, 32px);
+      background:
+        linear-gradient(160deg, rgba(255, 252, 241, 0.76), rgba(236, 225, 201, 0.52)),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.68' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23p)' opacity='.14'/%3E%3C/svg%3E"),
+        rgba(249, 243, 229, 0.68);
+      border: 1px solid rgba(126, 92, 47, 0.3);
+      border-radius: 9px;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 250, 0.78),
+        inset 0 -1px 0 rgba(126, 92, 47, 0.14),
+        0 10px 24px rgba(60, 45, 24, 0.11);
+      animation: reveal 1000ms ease 6550ms both;
+    }
+
+    .storyboard-head {
+      display: flex;
+      align-items: baseline;
+      justify-content:center;
+      gap: 18px;
+      margin-bottom: clamp(4px, 0.8vh, 8px);
+      color: #1e2c20;
+    }
+
+    .story-heading {
+      display: grid;
+      grid-template-columns:auto auto;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .story-heading svg {
+      width: 33px;
+      height: 33px;
+      fill: rgba(122, 143, 98, 0.5);
+      stroke: rgba(72, 85, 58, 0.36);
+      stroke-width: 0.6;
+    }
+
+    .storyboard-head h2 {
+      margin: 0;
+      font-size: clamp(0.96rem, 1.35vw, 1.28rem);
+      font-weight: 500;
+      letter-spacing: 0.26em;
+    }
+
+    .storyboard-head p {
+      margin: 0;
+      color: var(--muted);
+      font-size: clamp(0.76rem, 0.95vw, 0.94rem);
+      font-style: italic;
+    }
+
+    .story-grid {
+      display:grid;
+      width:90%;
+      margin:0 auto;
+      grid-template-columns:repeat(5,minmax(0,1fr));
+      gap: 0;
+      height: auto;
+      min-height: 0;
+    }
+
+    .story-card {
+      position: relative;
+      min-width: 0;
+      padding: clamp(16px, 2.2vh, 20px) clamp(8px, 1.2vw, 16px) clamp(6px, 0.9vh, 10px);
+      display: grid;
+      grid-template-rows: auto auto 1fr;
+      gap: 4px;
+      background: transparent;
+      border-left: 1px solid rgba(123, 93, 50, 0.18);
+    }
+
+    .story-card:first-child {
+      border-left: 0;
+    }
+
+    .story-card::before {
+      content: attr(data-index);
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      color: #9d6d25;
+      font-size: clamp(0.56rem, 0.7vw, 0.68rem);
+      font-style: italic;
+      letter-spacing: 0.08em;
+    }
+
+    .story-title {
+      display: grid;
+      grid-template-columns:auto auto;
+      align-items: center;
+      gap: 9px;
+      color: #203321;
+      font-size: clamp(0.78rem, 1vw, 1rem);
+      line-height: 1;
+    }
+
+    .story-title svg {
+      width: 21px;
+      height: 21px;
+      stroke: currentColor;
+      stroke-width: 1.35;
+      fill: none;
+    }
+
+    .story-source {
+      color: var(--muted);
+      font-size: clamp(0.58rem, 0.72vw, 0.72rem);
+      line-height: 1.1;
+    }
+
+    .story-card blockquote {
+      position: relative;
+      margin: 0;
+      color: #283127;
+      padding-inline: 18px;
+      font-size: clamp(0.68rem, 0.88vw, 0.88rem);
+      font-style: italic;
+      line-height: 1.3;
+    }
+
+    .story-card blockquote::before,
+    .story-card blockquote::after {
+      position: absolute;
+      color: rgba(110, 132, 88, 0.72);
+      font-size: 1.36rem;
+      line-height: 1;
+    }
+
+    .story-card blockquote::before {
+      content: open-quote;
+      left: 0;
+      top: -1px;
+    }
+
+    .story-card blockquote::after {
+      content: close-quote;
+      right: 0;
+      bottom: -4px;
+    }
+
+    .story-card .gold-rule {
+      width: 62px;
+      margin: 0 auto;
+    }
+
+    .story-card p {
+      margin: 2px 0 0;
+      color: #423d34;
+      font-size: clamp(0.6rem, 0.72vw, 0.72rem);
+      line-height: 1.16;
+    }
+
+    .project-room {
+      position: fixed;
+      left: var(--room-left, 50vw);
+      top: var(--room-top, 50vh);
+      z-index: 10;
+      width: var(--room-width, 180px);
+      height: var(--room-height, 90px);
+      display: grid;
+      place-items: center;
+      padding: clamp(34px, 7vw, 86px);
+      color: var(--ink);
+      background: rgba(255, 253, 247, 0.97);
+      border: 1px solid rgba(63, 56, 44, 0.16);
+      border-radius: 7px;
+      box-shadow: 0 34px 86px rgba(43, 38, 29, 0.18);
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(0, 0);
+      transition:
+        left 900ms cubic-bezier(0.42, 0, 0.16, 1),
+        top 900ms cubic-bezier(0.42, 0, 0.16, 1),
+        width 900ms cubic-bezier(0.42, 0, 0.16, 1),
+        height 900ms cubic-bezier(0.42, 0, 0.16, 1),
+        border-radius 900ms cubic-bezier(0.42, 0, 0.16, 1),
+        opacity 520ms ease;
+    }
+
+    .project-room.is-open {
+      left: 0;
+      top: 0;
+      width: 100vw;
+      height: 100svh;
+      border-radius: 0;
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .room-title {
+      display: block;
+      text-align: center;
+      font-size: clamp(3rem, 8vw, 7.6rem);
+      font-weight: 500;
+      line-height: 0.96;
+      letter-spacing: 0.02em;
+    }
+
+    .room-kicker {
+      display: block;
+      margin-top: clamp(18px, 3vh, 34px);
+      text-align: center;
+      color: var(--muted);
+      font-size: clamp(0.9rem, 1.3vw, 1.14rem);
+      letter-spacing: 0.46em;
+    }
+
+    .room-close {
+      position: fixed;
+      top: clamp(18px, 4vh, 42px);
+      right: clamp(18px, 4vw, 48px);
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      color: var(--ink);
+      background: rgba(255, 253, 247, 0.62);
+      border: 1px solid rgba(63, 56, 44, 0.16);
+      border-radius: 50%;
+      opacity: 0;
+      transform: translateY(-4px);
+      transition: opacity 420ms ease 520ms, transform 420ms ease 520ms, background 320ms ease;
+      cursor: pointer;
+    }
+
+    .project-room.is-open .room-close {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .room-close:hover,
+    .room-close:focus-visible {
+      background: rgba(255, 254, 250, 0.94);
+      outline: none;
+    }
+
+    .room-close svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      stroke-width: 1.4;
+    }
+
+    @keyframes reveal {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes drawBranch {
+      to { stroke-dashoffset: 0; }
+    }
+
+    @keyframes plaqueIn {
+      from {
+        opacity: 0;
+        transform: translate(-50%, calc(-50% + 12px));
+      }
+      to {
+        opacity: 1;
+        transform: translate(-50%, -50%);
+      }
+    }
+
+    @media (max-width: 900px) {
+      main {
+        padding: 14px 12px;
+      }
+
+      .opening {
+        grid-template-rows: auto minmax(0, 1fr) 222px;
+        gap: 8px;
+      }
+
+      .signature {
+        font-size: clamp(1.2rem, 5.6vw, 2rem);
+      }
+
+      .name {
+        font-size: clamp(0.98rem, 4.1vw, 1.4rem);
+        letter-spacing: 0.25em;
+      }
+
+      .cv-card {
+        width: min(76vw, 330px);
+        min-height: clamp(110px, 16vh, 145px);
+      }
+
+      .cv-card span {
+        font-size: clamp(2rem, 9.6vw, 3.2rem);
+      }
+
+      .project {
+        width: 112px;
+        min-height: 62px;
+        padding: 8px;
+      }
+
+      .desktop-tree {
+        display: none;
+      }
+
+      .mobile-tree {
+        display: block;
+      }
+
+      .project span {
+        font-size: 0.88rem;
+      }
+
+      .project svg {
+        width: 18px;
+        height: 18px;
+      }
+
+      .p1 { --x: 17%; --y: 50%; }
+      .p2 { --x: 41%; --y: 50%; }
+      .p3 { --x: 59%; --y: 67%; }
+      .p4 { --x: 83%; --y: 50%; }
+      .p6 { --x: 76%; --y: 85%; }
+
+      .storyboard {
+        padding: 9px;
+      }
+
+      .storyboard-head {
+        margin-bottom: 6px;
+      }
+
+      .storyboard-head p {
+        display: none;
+      }
+
+      .story-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+      }
+
+      .story-card {
+        padding: 6px;
+        gap: 2px;
+        border-left: 0;
+        border: 1px solid rgba(63, 56, 42, 0.13);
+        border-radius: 7px;
+      }
+
+      .story-source,
+      .story-card p {
+        display: none;
+      }
+
+      .story-card blockquote {
+        font-size: 0.66rem;
+        line-height: 1.12;
+        padding-inline: 9px;
+      }
+
+      .story-card blockquote::before,
+      .story-card blockquote::after,
+      .story-card .gold-rule,
+      .story-heading svg {
+        display: none;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .opening {
+        grid-template-rows: auto minmax(0, 1fr) 212px;
+      }
+
+      .project {
+        width: 102px;
+        min-height: 58px;
+      }
+
+      .project span {
+        font-size: 0.78rem;
+      }
+
+      .story-title {
+        font-size: 0.68rem;
+      }
+
+      .story-title svg {
+        width: 14px;
+        height: 14px;
+      }
+
+      .story-card blockquote {
+        font-size: 0.58rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 1ms !important;
+        animation-delay: 0ms !important;
+        transition-duration: 1ms !important;
+      }
+    }
+  
+/* INDEX NAVIGATION PASS — gallery cards are now real links */
+a.cv-card,
+a.project{
+  text-decoration:none;
+  color:inherit;
+}
+a.cv-card:visited,
+a.project:visited{
+  color:inherit;
+}
+
+/* INDEX FINAL NAVIGATION PASS — skip opening only after first visit in the same browser session */
+html.skip-opening .opening .signature,
+html.skip-opening .opening .name,
+html.skip-opening .opening .ornament,
+html.skip-opening .opening .name-rule,
+html.skip-opening .opening .cv-card,
+html.skip-opening .opening .storyboard,
+html.skip-opening .opening .project,
+html.skip-opening .opening .branch-node,
+html.skip-opening .opening .tree-leaf {
+  animation-delay: 0ms !important;
+  animation-duration: 1ms !important;
+  opacity: 1 !important;
+}
+html.skip-opening .opening .route,
+html.skip-opening .opening .root-thread {
+  animation-delay: 0ms !important;
+  animation-duration: 1ms !important;
+  stroke-dashoffset: 0 !important;
+}
+html.skip-opening .opening * {
+  transition-duration: 0ms !important;
+}
+.story-card[data-target] {
+  cursor: pointer;
+}
+  
+    /* ENGINEERING TREE PREMIUM SAGE SURFACE ROLLOUT START */
+    :is(.exhibition-board, .board, .museum, .page, body > main) {
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+      background-color: #7f985c;
+      background:
+        radial-gradient(circle at 38% -10%, rgba(226, 226, 165, 0.70) 0 15%, rgba(169, 190, 113, 0.55) 31%, transparent 60%),
+        radial-gradient(circle at 88% 13%, rgba(198, 174, 93, 0.28) 0 14%, transparent 40%),
+        radial-gradient(circle at 9% 86%, rgba(45, 82, 34, 0.46) 0 20%, transparent 48%),
+        linear-gradient(118deg, rgba(231, 226, 174, 0.26), transparent 28%, rgba(69, 103, 42, 0.38) 72%, rgba(42, 73, 35, 0.42)),
+        radial-gradient(ellipse at 28% 20%, rgba(255, 245, 190, 0.18), transparent 42%),
+        radial-gradient(ellipse at 75% 73%, rgba(44, 78, 33, 0.32), transparent 54%),
+        repeating-linear-gradient(8deg, rgba(25, 48, 24, 0.18) 0 1px, transparent 1px 4px),
+        repeating-linear-gradient(98deg, rgba(235, 229, 174, 0.16) 0 1px, transparent 1px 6px),
+        repeating-linear-gradient(32deg, transparent 0 7px, rgba(34, 66, 28, 0.13) 7px 9px, transparent 9px 16px),
+        repeating-linear-gradient(151deg, transparent 0 10px, rgba(224, 214, 151, 0.085) 10px 12px, transparent 12px 23px),
+        radial-gradient(circle at 18px 16px, rgba(26, 38, 18, 0.38) 0 0.9px, transparent 1.36px),
+        radial-gradient(circle at 62px 50px, rgba(235, 224, 168, 0.40) 0 0.9px, transparent 1.48px),
+        radial-gradient(circle at 111px 91px, rgba(45, 62, 25, 0.32) 0 0.82px, transparent 1.32px),
+        linear-gradient(180deg, #9fb777 0%, #7f985c 48%, #617d45 100%);
+      background-size:
+        auto,
+        auto,
+        auto,
+        auto,
+        auto,
+        auto,
+        14px 14px,
+        18px 18px,
+        34px 34px,
+        48px 48px,
+        62px 62px,
+        104px 104px,
+        136px 136px,
+        auto;
+      background-blend-mode: screen, multiply, multiply, normal, screen, multiply, multiply, soft-light, multiply, soft-light, multiply, screen, multiply, normal;
+      border-radius:22px;
+      box-shadow:0 48px 112px rgba(24, 38, 20, 0.42), 0 2px 0 rgba(237,231,178,0.54) inset, 0 -28px 60px rgba(29, 58, 25, 0.26) inset, 0 0 0 1px rgba(35, 65, 29, 0.35) inset;
+      border-color: rgba(38, 70, 31, 0.48);
+    }
+
+    :is(.exhibition-board, .board, .museum, .page, body > main)::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.96;
+      background:
+        radial-gradient(ellipse at center, transparent 36%, rgba(24, 46, 22, 0.38) 100%),
+        linear-gradient(122deg, transparent 0 20%, rgba(238, 231, 174, 0.20) 38%, transparent 58%),
+        repeating-linear-gradient(86deg, rgba(21, 48, 24, 0.12) 0 1px, transparent 1px 3px),
+        repeating-linear-gradient(3deg, rgba(230, 221, 160, 0.085) 0 1px, transparent 1px 4px),
+        radial-gradient(circle at 12% 18%, rgba(21, 38, 17, 0.20) 0 1.2px, transparent 2px),
+        radial-gradient(circle at 72% 36%, rgba(239, 230, 168, 0.18) 0 1.1px, transparent 1.9px),
+        radial-gradient(circle at 46% 78%, rgba(27, 55, 22, 0.18) 0 1.2px, transparent 2px),
+        radial-gradient(circle at 88% 68%, rgba(44, 68, 28, 0.17) 0 1px, transparent 1.9px);
+      background-size:
+        auto,
+        auto,
+        9px 9px,
+        13px 13px,
+        70px 70px,
+        108px 108px,
+        126px 126px,
+        92px 92px;
+      mix-blend-mode: multiply;
+    }
+
+    :is(.exhibition-board, .board, .museum, .page, body > main)::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.64;
+      background:
+        linear-gradient(90deg, rgba(20, 44, 20, 0.38), transparent 10%, transparent 90%, rgba(20, 44, 20, 0.34)),
+        linear-gradient(180deg, rgba(235, 228, 168, 0.20), transparent 12%, transparent 82%, rgba(27, 52, 22, 0.34)),
+        radial-gradient(ellipse at 50% 48%, transparent 42%, rgba(25, 50, 22, 0.25) 100%),
+        repeating-linear-gradient(45deg, transparent 0 18px, rgba(246, 236, 169, 0.035) 18px 19px, transparent 19px 38px);
+      mix-blend-mode: multiply;
+    }
+
+    :is(.exhibition-board, .board, .museum, .page, body > main) > * {
+      position: relative;
+      z-index: 1;
+    }
+    /* ENGINEERING TREE PREMIUM SAGE SURFACE ROLLOUT END */
+  </style>
+</head>
+<body>
+<main>
+<section aria-label="Engineering Tree opening screen" class="opening">
+<header class="masthead">
+<h1 class="signature">Looking for complexity to simplify.</h1>
+<svg aria-hidden="true" class="ornament" viewbox="0 0 240 22">
+<path d="M18 11h74M148 11h74" fill="none" opacity="0.55" stroke="currentColor" stroke-width="0.8"></path>
+<path d="M116 11c-18-9-31-7-42 0 16 3 28 3 42 0Zm8 0c18-9 31-7 42 0-16 3-28 3-42 0Zm-4 0c-7-13-16-17-27-15 7 12 16 16 27 15Zm0 0c7-13 16-17 27-15-7 12-16 16-27 15Z"></path>
+</svg>
+<div class="name">JOHN TAYLOR</div>
+<svg aria-hidden="true" class="name-rule" viewbox="0 0 160 16">
+<path d="M12 8h55M93 8h55" fill="none" opacity="0.72" stroke="currentColor" stroke-width="0.8"></path>
+<path d="M80 3l5 5-5 5-5-5Z" fill="currentColor" opacity="0.85"></path>
+</svg>
+</header>
+<div class="exhibit">
+<a aria-label="Portfolio CV project" class="cv-card" data-project="Portfolio CV" data-target="gallery-executive-cv.html" href="gallery-executive-cv.html" role="button">
+<div>
+<span>Portfolio CV</span>
+<small>ENGINEERING PORTFOLIO</small>
+<svg aria-hidden="true" class="gold-rule" viewbox="0 0 120 14">
+<path d="M4 7h45M71 7h45" fill="none" opacity="0.7" stroke="currentColor" stroke-width="0.8"></path>
+<path d="M60 3l4 4-4 4-4-4Z" fill="currentColor"></path>
+</svg>
+<em class="cv-note">Every project began with a question:<br/>How can complexity become simpler?</em>
+</div>
+</a>
+
+<svg aria-label="Engineering tree connections from the Executive CV" class="tree-lines desktop-tree" preserveaspectratio="none" role="img" viewBox="0 0 1000 520">
+<path class="route route-trunk" d="M500 218 L500 318"/>
+<path class="route route-p1" d="M500 318 L98 338"/>
+<path class="route route-p2" d="M500 318 L324 416"/>
+<path class="route route-p3" d="M500 318 L500 416"/>
+<path class="route route-p6" d="M500 318 L676 416"/>
+<path class="route route-p4" d="M500 318 L902 338"/>
+<circle class="branch-node node-p1" cx="98" cy="338" r="2.2"/>
+<circle class="branch-node node-p2" cx="324" cy="416" r="2.2"/>
+<circle class="branch-node node-p3" cx="500" cy="416" r="2.2"/>
+<circle class="branch-node node-p6" cx="676" cy="416" r="2.2"/>
+<circle class="branch-node node-p4" cx="902" cy="338" r="2.2"/>
+</svg>
+<a aria-label="DC Tester project" class="project p1" data-project="DC Tester" data-target="gallery-dc-tester.html" href="gallery-dc-tester.html" role="button">
+<svg aria-hidden="true" viewbox="0 0 24 24"><path d="M5 18h14M7 18l2-11h6l2 11M9 11h6M11 5h2"></path></svg>
+<span>DC Tester</span>
+<svg aria-hidden="true" class="gold-rule" viewbox="0 0 120 14"><path d="M4 7h45M71 7h45" fill="none" opacity="0.72" stroke="currentColor" stroke-width="0.8"></path><path d="M60 3l4 4-4 4-4-4Z" fill="currentColor"></path></svg>
+</a>
+<a aria-label="Fibre Spine Intelligence project" class="project p2" data-project="Fibre Spine Intelligence" data-target="gallery-fibre-spine-intelligence-system.html" href="gallery-fibre-spine-intelligence-system.html" role="button">
+<svg aria-hidden="true" viewbox="0 0 24 24"><path d="M12 4v16M9 6h6M9 10h6M9 14h6M9 18h6M7 8c-2 2-2 6 0 8M17 8c2 2 2 6 0 8"></path></svg>
+<span>Fibre Spine Intelligence</span>
+<svg aria-hidden="true" class="gold-rule" viewbox="0 0 120 14"><path d="M4 7h45M71 7h45" fill="none" opacity="0.72" stroke="currentColor" stroke-width="0.8"></path><path d="M60 3l4 4-4 4-4-4Z" fill="currentColor"></path></svg>
+</a>
+<a aria-label="Supplier Intelligence project" class="project p3" data-project="Supplier Intelligence" data-target="gallery-supplier-intelligence.html" href="gallery-supplier-intelligence.html" role="button">
+<svg aria-hidden="true" viewbox="0 0 24 24"><path d="M4 8h16M6 8v10h12V8M8 6h8M8 12h8M8 15h5"></path></svg>
+<span>Supplier Intelligence</span>
+<svg aria-hidden="true" class="gold-rule" viewbox="0 0 120 14"><path d="M4 7h45M71 7h45" fill="none" opacity="0.72" stroke="currentColor" stroke-width="0.8"></path><path d="M60 3l4 4-4 4-4-4Z" fill="currentColor"></path></svg>
+</a>
+<a aria-label="Sentinel project" class="project p4" data-project="Sentinel" data-target="gallery-sentinel.html" href="gallery-sentinel.html" role="button">
+<svg aria-hidden="true" viewbox="0 0 24 24"><path d="M6 12a6 6 0 0 1 10-4M18 12a6 6 0 0 1-10 4M15 5h2v2M9 19H7v-2"></path></svg>
+<span>Sentinel</span>
+<svg aria-hidden="true" class="gold-rule" viewbox="0 0 120 14"><path d="M4 7h45M71 7h45" fill="none" opacity="0.72" stroke="currentColor" stroke-width="0.8"></path><path d="M60 3l4 4-4 4-4-4Z" fill="currentColor"></path></svg>
+</a>
+<a aria-label="Global Engineering AI project" class="project p6" data-project="Global Engineering AI" data-target="gallery-global-engineering-ai.html" href="gallery-global-engineering-ai.html" role="button">
+<svg aria-hidden="true" viewbox="0 0 24 24"><path d="M12 3v18M6 21h12M8 9l4-6 4 6M7 14h10M9 14l3-5 3 5"></path></svg>
+<span>Global Engineering AI</span>
+<svg aria-hidden="true" class="gold-rule" viewbox="0 0 120 14"><path d="M4 7h45M71 7h45" fill="none" opacity="0.72" stroke="currentColor" stroke-width="0.8"></path><path d="M60 3l4 4-4 4-4-4Z" fill="currentColor"></path></svg>
+</a>
+</div>
+<section aria-label="Engineering project storyboard" class="storyboard">
+<div class="storyboard-head">
+<div class="story-heading">
+<svg aria-hidden="true" viewbox="0 0 40 40"><path d="M7 31c11-10 16-18 18-28M13 25c-8-1-11 4-12 11 8 0 12-4 12-11Zm7-9c-8-1-11 4-12 11 8 0 12-4 12-11Zm7-10c-8-1-11 4-12 11 8 0 12-4 12-11Zm1 11c8-1 11 4 12 11-8 0-12-4-12-11Zm-7 9c8-1 11 4 12 11-8 0-12-4-12-11Z"></path></svg>
+<h2>ENGINEERING STORYBOARD</h2>
+</div>
+<p>Selected reactions and impact from each project.</p>
+</div>
+<div class="story-grid">
+<article class="story-card" data-index="01" data-target="gallery-dc-tester.html" role="link" tabindex="0">
+<div class="story-title">
+<svg aria-hidden="true" viewbox="0 0 24 24"><path d="M5 18h14M7 18l2-11h6l2 11M9 11h6M11 5h2"></path></svg>
+<span>DC Tester</span>
+</div>
+<span class="story-source">Andy - Fibre Tek</span>
+<blockquote>Genuinely blown away by this design.</blockquote>
+<svg aria-hidden="true" class="gold-rule" viewbox="0 0 120 14"><path d="M4 7h45M71 7h45" fill="none" opacity="0.72" stroke="currentColor" stroke-width="0.8"></path><path d="M60 3l4 4-4 4-4-4Z" fill="currentColor"></path></svg>
+<p>Built to simplify cable identification and reduce field fault-finding time.</p>
+</article>
+<article class="story-card" data-index="02" data-target="gallery-fibre-spine-intelligence-system.html" role="link" tabindex="0">
+<div class="story-title">
+<svg aria-hidden="true" viewbox="0 0 24 24"><path d="M12 4v16M9 6h6M9 10h6M9 14h6M9 18h6M7 8c-2 2-2 6 0 8M17 8c2 2 2 6 0 8"></path></svg>
+<span>Fibre Spine Intelligence</span>
+</div>
+<span class="story-source">Splicing engineers</span>
+<blockquote>This would save us hours on every fault.</blockquote>
+<svg aria-hidden="true" class="gold-rule" viewbox="0 0 120 14"><path d="M4 7h45M71 7h45" fill="none" opacity="0.72" stroke="currentColor" stroke-width="0.8"></path><path d="M60 3l4 4-4 4-4-4Z" fill="currentColor"></path></svg>
+<p>Turns fibre spine routes, ranges and fault paths into clear field intelligence.</p>
+</article>
+<article class="story-card" data-index="03" data-target="gallery-supplier-intelligence.html" role="link" tabindex="0">
+<div class="story-title">
+<svg aria-hidden="true" viewbox="0 0 24 24"><path d="M4 8h16M6 8v10h12V8M8 6h8M8 12h8M8 15h5"></path></svg>
+<span>Supplier Intelligence</span>
+</div>
+<span class="story-source">Operations manager</span>
+<blockquote>Finally a system that keeps suppliers accountable.</blockquote>
+<svg aria-hidden="true" class="gold-rule" viewbox="0 0 120 14"><path d="M4 7h45M71 7h45" fill="none" opacity="0.72" stroke="currentColor" stroke-width="0.8"></path><path d="M60 3l4 4-4 4-4-4Z" fill="currentColor"></path></svg>
+<p>Turns supplier notes, actions and accountability into a structured working system.</p>
+</article>
+<article class="story-card" data-index="04" data-target="gallery-sentinel.html" role="link" tabindex="0">
+<div class="story-title">
+<svg aria-hidden="true" viewbox="0 0 24 24"><path d="M6 12a6 6 0 0 1 10-4M18 12a6 6 0 0 1-10 4M15 5h2v2M9 19H7v-2"></path></svg>
+<span>Sentinel</span>
+</div>
+<span class="story-source">Project development</span>
+<blockquote>The black box for fibre networks.</blockquote>
+<svg aria-hidden="true" class="gold-rule" viewbox="0 0 120 14"><path d="M4 7h45M71 7h45" fill="none" opacity="0.72" stroke="currentColor" stroke-width="0.8"></path><path d="M60 3l4 4-4 4-4-4Z" fill="currentColor"></path></svg>
+<p>A self-powered optical monitoring node for early warning, triage and long-life fibre visibility.</p>
+</article>
+<article class="story-card" data-index="05" data-target="gallery-global-engineering-ai.html" role="link" tabindex="0">
+<div class="story-title">
+<svg aria-hidden="true" viewbox="0 0 24 24"><path d="M12 4l6 3v5c0 4-2.5 6.5-6 8-3.5-1.5-6-4-6-8V7l6-3Z M9 12l2 2 4-5"></path></svg>
+<span>Global Engineering AI</span>
+</div>
+<span class="story-source">Engineering direction</span>
+<blockquote>Engineering thought processes brought into reality.</blockquote>
+<svg aria-hidden="true" class="gold-rule" viewbox="0 0 120 14"><path d="M4 7h45M71 7h45" fill="none" opacity="0.72" stroke="currentColor" stroke-width="0.8"></path><path d="M60 3l4 4-4 4-4-4Z" fill="currentColor"></path></svg>
+<p>Sets out the future direction for turning engineering thinking into practical AI-assisted systems.</p>
+</article>
+</div>
+</section>
+</section>
+<aside aria-hidden="true" aria-live="polite" class="project-room">
+<button aria-label="Return to landing page" class="room-close" type="button">
+<svg aria-hidden="true" viewbox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke-linecap="round"></path></svg>
+</button>
+<div>
+<strong class="room-title">Executive CV</strong>
+<span class="room-kicker">PROJECT EXPERIENCE</span>
+</div>
+</aside>
+</main>
+<script>
+    const room = document.querySelector(".project-room");
+    const roomTitle = document.querySelector(".room-title");
+    const closeRoom = document.querySelector(".room-close");
+    const doorways = document.querySelectorAll("[data-project]");
+    const branchBases = {
+      desktop: {
+        p1: "M500 318 L",
+        p2: "M500 318 L",
+        p3: "M500 318 L",
+        p4: "M500 318 L",
+        p6: "M500 318 L"
+      },
+      mobile: {
+        p1: "M500 138 L",
+        p2: "M500 138 L",
+        p3: "M500 138 L",
+        p4: "M500 138 L",
+        p6: "M500 138 L"
+      }
+    };
+    let activeDoorway = null;
+
+    function svgViewBox(svg) {
+      const values = svg.getAttribute("viewBox").split(/\s+/).map(Number);
+      return {
+        x: values[0],
+        y: values[1],
+        width: values[2],
+        height: values[3]
+      };
+    }
+
+    function clientPointFromSvg(svg, x, y) {
+      const box = svg.getBoundingClientRect();
+      const viewBox = svgViewBox(svg);
+      return {
+        x: box.left + (x - viewBox.x) / viewBox.width * box.width,
+        y: box.top + (y - viewBox.y) / viewBox.height * box.height
+      };
+    }
+
+    function svgPointFromClient(svg, point) {
+      const box = svg.getBoundingClientRect();
+      const viewBox = svgViewBox(svg);
+      return {
+        x: viewBox.x + (point.x - box.left) / box.width * viewBox.width,
+        y: viewBox.y + (point.y - box.top) / box.height * viewBox.height
+      };
+    }
+
+    function insetEdgePoint(cardRect, junction, inset = 11) {
+      const center = {
+        x: cardRect.left + cardRect.width / 2,
+        y: cardRect.top + cardRect.height / 2
+      };
+      const dx = junction.x - center.x;
+      const dy = junction.y - center.y;
+      const scaleX = Math.abs(dx) > 0.01 ? cardRect.width / 2 / Math.abs(dx) : Infinity;
+      const scaleY = Math.abs(dy) > 0.01 ? cardRect.height / 2 / Math.abs(dy) : Infinity;
+      const scale = Math.min(scaleX, scaleY);
+      const edge = {
+        x: center.x + dx * scale,
+        y: center.y + dy * scale
+      };
+      const length = Math.hypot(dx, dy) || 1;
+      return {
+        x: edge.x - dx / length * inset,
+        y: edge.y - dy / length * inset
+      };
+    }
+
+    function alignBranchEndpoints() {
+      document.querySelectorAll(".tree-lines").forEach((svg) => {
+        const box = svg.getBoundingClientRect();
+        if (!box.width || !box.height) {
+          return;
+        }
+
+        const isMobile = svg.classList.contains("mobile-tree");
+        const bases = isMobile ? branchBases.mobile : branchBases.desktop;
+        const junction = clientPointFromSvg(svg, 500, isMobile ? 138 : 318);
+
+        Object.entries(bases).forEach(([key, base]) => {
+          const card = document.querySelector(`.project.${key}`);
+          const path = svg.querySelector(`.route-${key}`);
+          if (!card || !path) {
+            return;
+          }
+
+          const endpoint = svgPointFromClient(svg, insetEdgePoint(card.getBoundingClientRect(), junction));
+          path.setAttribute("d", `${base} ${endpoint.x.toFixed(1)} ${endpoint.y.toFixed(1)}`);
+
+          const node = svg.querySelector(`.node-${key}`);
+          if (node) {
+            node.setAttribute("cx", endpoint.x.toFixed(1));
+            node.setAttribute("cy", endpoint.y.toFixed(1));
+          }
+        });
+      });
+    }
+
+    function openProject(doorway) {
+      const rect = doorway.getBoundingClientRect();
+      activeDoorway = doorway;
+      roomTitle.textContent = doorway.dataset.project;
+      room.style.setProperty("--room-left", `${rect.left}px`);
+      room.style.setProperty("--room-top", `${rect.top}px`);
+      room.style.setProperty("--room-width", `${rect.width}px`);
+      room.style.setProperty("--room-height", `${rect.height}px`);
+      room.classList.add("is-open");
+      room.setAttribute("aria-hidden", "false");
+      document.body.classList.add("project-open");
+      closeRoom.focus({ preventScroll: true });
+    }
+
+    function returnToLanding() {
+      room.classList.remove("is-open");
+      room.setAttribute("aria-hidden", "true");
+      document.body.classList.remove("project-open");
+      if (activeDoorway) {
+        activeDoorway.focus({ preventScroll: true });
+      }
+    }
+
+    doorways.forEach((doorway) => {
+      doorway.addEventListener("click", () => openProject(doorway));
+    });
+
+
+    document.querySelectorAll(".story-card[data-target]").forEach((card) => {
+      card.addEventListener("click", () => {
+        window.location.href = card.dataset.target;
+      });
+      card.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          window.location.href = card.dataset.target;
+        }
+      });
+    });
+
+    alignBranchEndpoints();
+    window.addEventListener("resize", alignBranchEndpoints);
+    if (document.fonts) {
+      document.fonts.ready.then(alignBranchEndpoints);
+    }
+</script>
+</body>
+</html>
